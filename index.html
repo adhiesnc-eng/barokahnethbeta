@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Keuangan & Bagi Hasil Usaha Wi-Fi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .shadow-xl, .shadow-md { box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans p-3 md:p-6">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        
+        <!-- Header -->
+        <div class="bg-indigo-700 text-white p-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 id="lblNamaUsahaHeader" class="text-2xl font-bold tracking-tight">Usaha Wi-Fi Bersama</h1>
+                <p class="text-indigo-200 text-sm mt-0.5">Laporan Pembukuan & Bagi Hasil Periode <span id="lblPeriodeHeader" class="font-semibold text-white">Agustus 2026</span></p>
+            </div>
+            
+            <!-- Tombol Aksi Kunci / Edit / Simpan -->
+            <div class="no-print flex items-center gap-2">
+                <div id="statusKunci" class="bg-rose-500/80 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 font-semibold">
+                    🔒 Terkunci
+                </div>
+                <button id="btnAkses" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-3.5 py-1.5 rounded-lg shadow text-xs transition flex items-center gap-1">
+                    🔑 Masukkan Sandi
+                </button>
+                <button id="btnSimpan" disabled class="bg-slate-400 opacity-60 cursor-not-allowed text-white font-bold px-3.5 py-1.5 rounded-lg text-xs transition flex items-center gap-1">
+                    💾 Simpan ke Firebase
+                </button>
+                <button onclick="window.print()" class="bg-white text-indigo-700 hover:bg-indigo-50 font-bold px-3.5 py-1.5 rounded-lg shadow text-xs transition">
+                    🖨️ Cetak
+                </button>
+            </div>
+        </div>
+
+        <!-- Notification Bar -->
+        <div id="alertBox" class="hidden no-print m-4 p-3 rounded-lg text-sm font-semibold text-center"></div>
+
+        <div class="p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- FORM INPUT (SISI KIRI) -->
+            <div class="lg:col-span-5 space-y-4 no-print bg-slate-50 p-4 rounded-xl border border-slate-200 relative">
+                
+                <!-- Overlay Kunci -->
+                <div id="overlayKunci" class="absolute inset-0 bg-slate-100/80 backdrop-blur-[1px] z-10 flex flex-col justify-center items-center text-center p-4 rounded-xl">
+                    <span class="text-3xl mb-1">🔒</span>
+                    <p class="text-sm font-bold text-slate-700">Form Input Terkunci</p>
+                    <p class="text-xs text-slate-500 max-w-[200px] mb-3">Masukkan kata sandi untuk mengedit nominal & menyimpan laporan.</p>
+                    <button id="btnBukaOverlay" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-lg text-xs shadow">
+                        Masukkan Sandi Edit
+                    </button>
+                </div>
+
+                <h2 class="text-base font-bold text-slate-800 border-b pb-2 flex items-center justify-between">
+                    <span>📋 Input & Pengaturan Usaha</span>
+                    <span class="text-xs font-normal text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">Firebase Sync</span>
+                </h2>
+
+                <!-- 1. Profil & Periode -->
+                <div class="space-y-2">
+                    <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider">1. Profil & Periode Laporan</p>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-0.5">Nama Usaha / Jaringan</label>
+                        <input type="text" id="namaUsaha" value="Barokah.net" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm font-semibold" disabled>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-0.5">Pilih Bulan</label>
+                            <select id="pilihBulan" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm font-medium" disabled>
+                                <option value="Januari">Januari</option>
+                                <option value="Februari">Februari</option>
+                                <option value="Maret">Maret</option>
+                                <option value="April">April</option>
+                                <option value="Mei">Mei</option>
+                                <option value="Juni">Juni</option>
+                                <option value="Juli">Juli</option>
+                                <option value="Agustus" selected>Agustus</option>
+                                <option value="September">September</option>
+                                <option value="Oktober">Oktober</option>
+                                <option value="November">November</option>
+                                <option value="Desember">Desember</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-0.5">Pilih Tahun</label>
+                            <input type="number" id="pilihTahun" value="2026" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm font-medium" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Pengaturan Nama Tim -->
+                <div class="space-y-2 pt-1 border-t border-slate-200">
+                    <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider">2. Pengaturan Nama Anggota</p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600">Anggota A</label>
+                            <input type="text" id="namaA" value="A" class="input-field w-full p-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600">Anggota B</label>
+                            <input type="text" id="namaB" value="B" class="input-field w-full p-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600">Anggota C</label>
+                            <input type="text" id="namaC" value="C" class="input-field w-full p-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold" disabled>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 3. Omset -->
+                <div class="pt-1 border-t border-slate-200">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">3. Pendapatan Kotor / Omset (Rp)</label>
+                    <input type="number" id="omset" value="6000000" class="input-field w-full p-2.5 bg-white border border-slate-300 rounded-lg text-sm font-bold text-slate-900" disabled>
+                </div>
+
+                <!-- 4. Operasional Rutin -->
+                <div class="space-y-2 pt-1 border-t border-slate-200">
+                    <p class="text-xs font-bold text-indigo-600 uppercase tracking-wider">4. Biaya Operasional Rutin</p>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600">Bayar Paket ISP Utama (Rp)</label>
+                        <input type="number" id="isp" value="1100000" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm" disabled>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600">Sewa Tempat & Listrik (Ke <span class="lblNamaA">A</span>) (Rp)</label>
+                        <input type="number" id="sewaA" value="300000" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm" disabled>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600">Biaya Maintenance Ringan (Rp)</label>
+                        <input type="number" id="maint" value="100000" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm" disabled>
+                    </div>
+                </div>
+
+                <!-- 5. Kas Usaha & Alat -->
+                <div class="space-y-2 pt-1 border-t border-slate-200">
+                    <p class="text-xs font-bold text-amber-600 uppercase tracking-wider">5. Kas Usaha & Pembelian Alat</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600">Saldo Kas Lalu (Rp)</label>
+                            <input type="number" id="kasLalu" value="0" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm" disabled>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600">Alokasi Kas (%)</label>
+                            <input type="number" id="persenKas" value="10" min="0" max="50" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm" disabled>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600">Biaya Beli Alat Baru / Pengganti (Rp)</label>
+                        <input type="number" id="beliAlat" value="0" class="input-field w-full p-2 bg-white border border-slate-300 rounded-lg text-sm placeholder-slate-400" placeholder="Misal: 250000" disabled>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HASIL & DASHBOARD (SISI KANAN) -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- Ringkasan Periode & Usaha -->
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center text-xs">
+                    <div>
+                        <span class="text-slate-500">Nama Usaha:</span>
+                        <p id="lblNamaUsahaBody" class="font-bold text-slate-800 text-sm">Barokah.net</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-slate-500">Periode Laporan:</span>
+                        <p id="lblPeriodeBody" class="font-bold text-slate-800 text-sm">Agustus 2026</p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Hasil Utama -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-indigo-50 p-3.5 rounded-xl border border-indigo-100">
+                        <span class="text-xs font-medium text-indigo-700">Total Operasional Rutin</span>
+                        <div id="resTotalOps" class="text-lg font-bold text-indigo-900 mt-0.5">Rp 0</div>
+                    </div>
+                    <div class="bg-emerald-50 p-3.5 rounded-xl border border-emerald-100">
+                        <span class="text-xs font-medium text-emerald-700">Keuntungan Bersih (Net Profit)</span>
+                        <div id="resNetProfit" class="text-lg font-bold text-emerald-900 mt-0.5">Rp 0</div>
+                    </div>
+                </div>
+
+                <!-- Status Kas Usaha & Pembelian Alat -->
+                <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-2">
+                    <h3 class="text-xs font-bold text-amber-800 uppercase tracking-wider border-b border-amber-200 pb-1 flex justify-between">
+                        <span>🛠️ Status Kas Usaha & Pembelian Alat</span>
+                        <span id="badgeBeliAlat" class="hidden bg-amber-200 text-amber-900 text-[10px] px-1.5 py-0.5 rounded font-bold">Ada Pembelian Alat</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                            <span class="text-slate-600">Tabungan Kas Bulan Ini (<span id="txtPersenKas">10</span>%):</span>
+                            <div id="resKasMasuk" class="font-semibold text-slate-800">Rp 0</div>
+                        </div>
+                        <div>
+                            <span class="text-slate-600">Total Biaya Beli Alat:</span>
+                            <div id="resBiayaAlat" class="font-semibold text-rose-600">Rp 0</div>
+                        </div>
+                    </div>
+                    <div class="pt-1 border-t border-amber-200 flex justify-between items-center text-xs font-bold">
+                        <span class="text-amber-900">Sisa Akhir Kas Usaha:</span>
+                        <span id="resSisaKas" class="text-sm font-bold text-amber-900">Rp 0</span>
+                    </div>
+                </div>
+
+                <!-- Rincian Dividen Dibagi -->
+                <div class="border rounded-xl p-4 space-y-3 bg-white shadow-sm">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h3 class="text-sm font-bold text-slate-800">💰 Total Dividen Dibagi Ke Tim</h3>
+                        <span id="resTotalDividen" class="text-lg font-extrabold text-indigo-600">Rp 0</span>
+                    </div>
+                    <div class="text-xs text-slate-500 flex justify-between">
+                        <span>Hak Dividen Murni per Anggota (Dividen ÷ 3):</span>
+                        <span id="resDividenPerOrang" class="font-bold text-slate-700">Rp 0</span>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800"><span class="lblNamaA">Anggota A</span> <span class="font-normal text-slate-500">(Tempat + Tim)</span></p>
+                                <p class="text-[11px] text-slate-500" id="resDetailA">Dividen + Sewa Tempat/Listrik</p>
+                            </div>
+                            <span id="resTotalA" class="text-sm font-bold text-emerald-600">Rp 0</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800"><span class="lblNamaB">Anggota B</span> <span class="font-normal text-slate-500">(Tim)</span></p>
+                                <p class="text-[11px] text-slate-500">Dividen Saham (33.3%)</p>
+                            </div>
+                            <span id="resTotalB" class="text-sm font-bold text-emerald-600">Rp 0</span>
+                        </div>
+                        <div class="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800"><span class="lblNamaC">Anggota C</span> <span class="font-normal text-slate-500">(Tim)</span></p>
+                                <p class="text-[11px] text-slate-500">Dividen Saham (33.3%)</p>
+                            </div>
+                            <span id="resTotalC" class="text-sm font-bold text-emerald-600">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Rekapitulasi -->
+                <div class="pt-1">
+                    <h3 class="text-xs font-bold text-slate-700 mb-1">📊 Audit Transparansi Pengeluaran & Hasil</h3>
+                    <table class="w-full text-xs text-left text-slate-600 border rounded-lg overflow-hidden">
+                        <thead class="text-[11px] text-slate-700 uppercase bg-slate-100 border-b">
+                            <tr>
+                                <th class="px-3 py-2">Pos Pengeluaran / Alokasi</th>
+                                <th class="px-3 py-2 text-right">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y bg-white">
+                            <tr><td class="px-3 py-1.5">Bayar Paket ISP Utama</td><td id="tblIsp" class="px-3 py-1.5 text-right font-mono">Rp 0</td></tr>
+                            <tr><td class="px-3 py-1.5">Biaya Maintenance Ringan</td><td id="tblMaint" class="px-3 py-1.5 text-right font-mono">Rp 0</td></tr>
+                            <tr><td class="px-3 py-1.5">Hak Diterima <span class="lblNamaA">A</span> (Dividen + Sewa)</td><td id="tblA" class="px-3 py-1.5 text-right font-mono">Rp 0</td></tr>
+                            <tr><td class="px-3 py-1.5">Hak Diterima <span class="lblNamaB">B</span></td><td id="tblB" class="px-3 py-1.5 text-right font-mono">Rp 0</td></tr>
+                            <tr><td class="px-3 py-1.5">Hak Diterima <span class="lblNamaC">C</span></td><td id="tblC" class="px-3 py-1.5 text-right font-mono">Rp 0</td></tr>
+                            <tr><td class="px-3 py-1.5">Alokasi Kas Usaha Baru Bulan Ini</td><td id="tblKasBaru" class="px-3 py-1.5 text-right font-mono">Rp 0</td></tr>
+                            <tr class="bg-indigo-50 font-bold text-slate-900">
+                                <td class="px-3 py-2">TOTAL REKAPITULASI (HARUS = OMSET)</td>
+                                <td id="tblTotal" class="px-3 py-2 text-right font-mono text-indigo-700">Rp 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="bg-slate-50 px-6 py-3 border-t text-center text-xs text-slate-500">
+            Aplikasi Perhitungan & Pembukuan Wi-Fi • Terproteksi Firebase Firestore
+        </div>
+    </div>
+
+    <!-- MODAL POPUP VERIFIKASI PASSWORD -->
+    <div id="modalPassword" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex justify-center items-center p-4">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+            <div class="text-center">
+                <span class="text-3xl">🔑</span>
+                <h3 class="text-lg font-bold text-slate-800 mt-1">Masukkan Kata Sandi</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Hanya anggota berwenang yang dapat melakukan pengeditan & menyimpan data.</p>
+            </div>
+            <div>
+                <input type="password" id="inputPass" placeholder="Kata Sandi Akses..." class="w-full p-2.5 border border-slate-300 rounded-lg text-sm font-semibold text-center focus:ring-2 focus:ring-indigo-500">
+                <p id="errPass" class="text-xs text-rose-600 font-bold mt-1 text-center hidden"></p>
+            </div>
+            <div class="flex gap-2">
+                <button id="btnTutupModal" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2 rounded-lg text-xs">
+                    Batal
+                </button>
+                <button id="btnVerif" class="w-1/2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 rounded-lg text-xs">
+                    Buka Akses
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE MODULE SDK (v10) & SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // ================= CONFIG FIREBASE =================
+        const firebaseConfig = {
+            apiKey: "AIzaSyD-ZdJnU_8BHlleP9dxo5l-u8NNSbWsNEU",
+            authDomain: "brokh-5c5d6.firebaseapp.com",
+            projectId: "brokh-5c5d6",
+            storageBucket: "brokh-5c5d6.firebasestorage.app",
+            messagingSenderId: "52132173832",
+            appId: "1:52132173832:web:d249fc2e1958a2701259bd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Password akses edit
+        const ADMIN_PASS = "admin123";
+
+        let isUnlocked = false;
+        let stateKeuangan = {};
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(angka);
+        }
+
+        function bukaModalPassword() {
+            document.getElementById('modalPassword').classList.remove('hidden');
+            document.getElementById('inputPass').focus();
+        }
+
+        function tutupModalPassword() {
+            document.getElementById('modalPassword').classList.add('hidden');
+            document.getElementById('inputPass').value = '';
+            document.getElementById('errPass').classList.add('hidden');
+        }
+
+        function verifikasi() {
+            const pass = document.getElementById('inputPass').value;
+            const errPass = document.getElementById('errPass');
+
+            if (pass === ADMIN_PASS) {
+                isUnlocked = true;
+                tutupModalPassword();
+                
+                document.getElementById('overlayKunci').classList.add('hidden');
+                document.querySelectorAll('.input-field').forEach(el => el.disabled = false);
+                
+                const btnSimpan = document.getElementById('btnSimpan');
+                btnSimpan.disabled = false;
+                btnSimpan.classList.remove('bg-slate-400', 'opacity-60', 'cursor-not-allowed');
+                btnSimpan.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'shadow');
+
+                const statusKunci = document.getElementById('statusKunci');
+                statusKunci.classList.remove('bg-rose-500/80');
+                statusKunci.classList.add('bg-emerald-600');
+                statusKunci.innerText = "🔓 Terbuka";
+
+                document.getElementById('btnAkses').classList.add('hidden');
+            } else {
+                errPass.innerText = "Kata sandi salah!";
+                errPass.classList.remove('hidden');
+            }
+        }
+
+        function hitungSistem() {
+            const namaUsaha = document.getElementById('namaUsaha').value || 'Usaha Wi-Fi Bersama';
+            const bulan = document.getElementById('pilihBulan').value;
+            const tahun = document.getElementById('pilihTahun').value || '2026';
+            const periodeStr = `${bulan} ${tahun}`;
+
+            const namaA = document.getElementById('namaA').value || 'A';
+            const namaB = document.getElementById('namaB').value || 'B';
+            const namaC = document.getElementById('namaC').value || 'C';
+
+            document.getElementById('lblNamaUsahaHeader').innerText = namaUsaha;
+            document.getElementById('lblNamaUsahaBody').innerText = namaUsaha;
+            document.getElementById('lblPeriodeHeader').innerText = periodeStr;
+            document.getElementById('lblPeriodeBody').innerText = periodeStr;
+
+            document.querySelectorAll('.lblNamaA').forEach(el => el.innerText = namaA);
+            document.querySelectorAll('.lblNamaB').forEach(el => el.innerText = namaB);
+            document.querySelectorAll('.lblNamaC').forEach(el => el.innerText = namaC);
+
+            const omset = parseFloat(document.getElementById('omset').value) || 0;
+            const isp = parseFloat(document.getElementById('isp').value) || 0;
+            const sewaA = parseFloat(document.getElementById('sewaA').value) || 0;
+            const maint = parseFloat(document.getElementById('maint').value) || 0;
+            
+            const kasLalu = parseFloat(document.getElementById('kasLalu').value) || 0;
+            const persenKas = parseFloat(document.getElementById('persenKas').value) || 0;
+            const beliAlat = parseFloat(document.getElementById('beliAlat').value) || 0;
+
+            const totalOps = isp + sewaA + maint;
+            const netProfit = Math.max(0, omset - totalOps);
+
+            const kasMasukBulanIni = (netProfit * persenKas) / 100;
+            const totalDividen = netProfit - kasMasukBulanIni;
+            const dividenPerOrang = totalDividen / 3;
+
+            const totalKasTersedia = kasLalu + kasMasukBulanIni;
+            const sisaKasAkhir = totalKasTersedia - beliAlat;
+
+            const totalA = dividenPerOrang + sewaA;
+            const totalB = dividenPerOrang;
+            const totalC = dividenPerOrang;
+
+            document.getElementById('resTotalOps').innerText = formatRupiah(totalOps);
+            document.getElementById('resNetProfit').innerText = formatRupiah(netProfit);
+            document.getElementById('txtPersenKas').innerText = persenKas;
+            document.getElementById('resKasMasuk').innerText = formatRupiah(kasMasukBulanIni);
+            document.getElementById('resBiayaAlat').innerText = formatRupiah(beliAlat);
+            document.getElementById('resSisaKas').innerText = formatRupiah(sisaKasAkhir);
+
+            const badge = document.getElementById('badgeBeliAlat');
+            if (beliAlat > 0) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+
+            document.getElementById('resTotalDividen').innerText = formatRupiah(totalDividen);
+            document.getElementById('resDividenPerOrang').innerText = formatRupiah(dividenPerOrang);
+
+            document.getElementById('resTotalA').innerText = formatRupiah(totalA);
+            document.getElementById('resDetailA').innerText = `Dividen (${formatRupiah(dividenPerOrang)}) + Sewa/Listrik (${formatRupiah(sewaA)})`;
+            document.getElementById('resTotalB').innerText = formatRupiah(totalB);
+            document.getElementById('resTotalC').innerText = formatRupiah(totalC);
+
+            document.getElementById('tblIsp').innerText = formatRupiah(isp);
+            document.getElementById('tblMaint').innerText = formatRupiah(maint);
+            document.getElementById('tblA').innerText = formatRupiah(totalA);
+            document.getElementById('tblB').innerText = formatRupiah(totalB);
+            document.getElementById('tblC').innerText = formatRupiah(totalC);
+            document.getElementById('tblKasBaru').innerText = formatRupiah(kasMasukBulanIni);
+
+            const totalRekap = isp + maint + totalA + totalB + totalC + kasMasukBulanIni;
+            document.getElementById('tblTotal').innerText = formatRupiah(totalRekap);
+
+            stateKeuangan = {
+                namaUsaha: namaUsaha,
+                bulan: bulan,
+                tahun: tahun,
+                namaA: namaA,
+                namaB: namaB,
+                namaC: namaC,
+                omset: omset,
+                isp: isp,
+                sewaA: sewaA,
+                maint: maint,
+                totalOps: totalOps,
+                netProfit: netProfit,
+                persenKas: persenKas,
+                kasMasuk: kasMasukBulanIni,
+                beliAlat: beliAlat,
+                sisaKas: sisaKasAkhir,
+                totalDividen: totalDividen,
+                hakA: totalA,
+                hakB: totalB,
+                hakC: totalC,
+                updatedAt: serverTimestamp()
+            };
+        }
+
+        async function simpanKeFirebase() {
+            if (!isUnlocked) {
+                alert("Akses terkunci! Masukkan kata sandi terlebih dahulu.");
+                return;
+            }
+
+            const btn = document.getElementById('btnSimpan');
+            const alertBox = document.getElementById('alertBox');
+            
+            btn.disabled = true;
+            btn.innerText = "⏳ Menyimpan...";
+
+            try {
+                const docId = `Laporan_${stateKeuangan.bulan}_${stateKeuangan.tahun}`;
+                await setDoc(doc(db, "laporan_keuangan", docId), stateKeuangan);
+
+                btn.disabled = false;
+                btn.innerText = "💾 Simpan ke Firebase";
+
+                alertBox.className = "no-print m-4 p-3 rounded-lg text-sm font-semibold text-center bg-emerald-100 text-emerald-700";
+                alertBox.innerText = `✅ Berhasil menyimpan laporan periode ${stateKeuangan.bulan} ${stateKeuangan.tahun} ke Firestore!`;
+                alertBox.classList.remove('hidden');
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerText = "💾 Simpan ke Firebase";
+
+                alertBox.className = "no-print m-4 p-3 rounded-lg text-sm font-semibold text-center bg-rose-100 text-rose-700";
+                alertBox.innerText = "❌ Gagal menyimpan: " + err.message;
+                alertBox.classList.remove('hidden');
+            }
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('input', hitungSistem);
+            input.addEventListener('change', hitungSistem);
+        });
+
+        document.getElementById('btnAkses').addEventListener('click', bukaModalPassword);
+        document.getElementById('btnBukaOverlay').addEventListener('click', bukaModalPassword);
+        document.getElementById('btnTutupModal').addEventListener('click', tutupModalPassword);
+        document.getElementById('btnVerif').addEventListener('click', verifikasi);
+        document.getElementById('btnSimpan').addEventListener('click', simpanKeFirebase);
+
+        // Inisialisasi awal
+        hitungSistem();
+    </script>
+</body>
+</html>
